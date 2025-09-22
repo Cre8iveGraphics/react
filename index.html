@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MenuSpeak - Hotel Dhanlaxmi</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Framer Motion CDN -->
+  <script src="https://unpkg.com/framer-motion/dist/framer-motion.umd.js"></script>
+  <!-- React CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+</head>
+<body class="bg-gray-50">
+  <div id="root"></div>
+
+  <script type="text/javascript">
+    const { useState, useMemo } = React;
+    const { motion } = window["framer-motion"];
+
+    const CONTACT = "+919284969878";
+
+    const initialMenu = [
+      { id: 1, name: "Veg Thali", price: 150, desc: "Complete Maharashtrian veg thali", category: "Main Course" },
+      { id: 2, name: "Paneer Butter Masala", price: 220, desc: "Creamy tomato gravy with paneer", category: "Main Course" },
+      { id: 3, name: "Masala Dosa", price: 120, desc: "Crispy dosa with aloo masala", category: "Breakfast" },
+      { id: 4, name: "Idli Sambhar", price: 80, desc: "Soft idlis with hot sambhar", category: "Breakfast" },
+      { id: 5, name: "Gulab Jamun", price: 70, desc: "Sweet dessert, 2 pcs", category: "Dessert" },
+      { id: 6, name: "Lassi", price: 60, desc: "Sweet Punjabi lassi", category: "Drinks" },
+    ];
+
+    function App() {
+      const [cart, setCart] = useState([]);
+      const [category, setCategory] = useState("All");
+
+      const categories = useMemo(() => ["All", ...Array.from(new Set(initialMenu.map(m => m.category)))], []);
+
+      function addToCart(item) {
+        setCart(prev => [...prev, item]);
+      }
+
+      function clearCart() {
+        setCart([]);
+      }
+
+      function orderWhatsApp() {
+        if (cart.length === 0) {
+          alert("Cart is empty — please add items first.");
+          return;
+        }
+        const text = cart.map((i, idx) => `${idx+1}. ${i.name} - ₹${i.price}`).join("%0A");
+        const total = cart.reduce((a,b) => a+b.price, 0);
+        const message = encodeURIComponent(`Hello, I want to order:%0A${decodeURIComponent(text)}%0A%0ATotal: ₹${total}`);
+        const waUrl = `https://wa.me/${CONTACT.replace("+","")}?text=${message}`;
+        window.open(waUrl, "_blank");
+      }
+
+      const filtered = initialMenu.filter(i => category === "All" || i.category === category);
+
+      return React.createElement("div", { className: "min-h-screen p-4 lg:p-10" },
+        React.createElement("header", { className: "text-center mb-8" },
+          React.createElement("h1", { className: "text-4xl font-extrabold" }, "Hotel Dhanlaxmi"),
+          React.createElement("p", { className: "text-gray-600" }, "Shakahari Bhojan • Veg & Drinks")
+        ),
+
+        React.createElement("div", { className: "flex justify-center gap-3 flex-wrap mb-6" },
+          categories.map(c =>
+            React.createElement("button", {
+              key: c,
+              onClick: () => setCategory(c),
+              className: `px-4 py-2 rounded-full border ${category===c ? "bg-indigo-600 text-white":"bg-white"}`
+            }, c)
+          )
+        ),
+
+        React.createElement("main", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto" },
+          filtered.map(item =>
+            React.createElement(motion.article, {
+              key: item.id,
+              initial: { opacity:0, y:20 },
+              animate: { opacity:1, y:0 },
+              transition: { duration:0.25 },
+              className: "bg-white shadow-md rounded-xl p-5 flex flex-col justify-between"
+            },
+              React.createElement("div", null,
+                React.createElement("h3", { className:"text-xl font-semibold" }, item.name),
+                React.createElement("p", { className:"text-gray-500 text-sm" }, item.desc)
+              ),
+              React.createElement("div", { className:"flex items-center justify-between mt-4" },
+                React.createElement("p", { className:"font-bold" }, `₹${item.price}`),
+                React.createElement("button", { onClick:()=>addToCart(item), className:"bg-green-600 text-white px-3 py-1 rounded-lg" }, "Add")
+              )
+            )
+          )
+        ),
+
+        React.createElement("aside", { className:"fixed bottom-4 right-4 bg-white shadow-xl rounded-2xl p-4 w-80" },
+          React.createElement("h2", { className:"font-bold mb-2" }, `🛒 Cart (${cart.length})`),
+          React.createElement("ul", { className:"max-h-40 overflow-auto text-sm" },
+            cart.map((c, idx) =>
+              React.createElement("li", { key: idx, className:"flex justify-between border-b py-1" },
+                React.createElement("span", null, c.name),
+                React.createElement("span", null, `₹${c.price}`)
+              )
+            )
+          ),
+          React.createElement("p", { className:"font-semibold mt-2" }, `Total: ₹${cart.reduce((a,b)=>a+b.price,0)}`),
+          React.createElement("div", { className:"flex gap-2 mt-3" },
+            React.createElement("button", { onClick:clearCart, className:"px-3 py-1 border rounded-lg text-sm" }, "Clear"),
+            React.createElement("button", { onClick:orderWhatsApp, className:"flex-1 bg-amber-500 text-white px-3 py-1 rounded-lg text-sm" }, "Order via WhatsApp")
+          )
+        ),
+
+        React.createElement("footer", { className:"text-center text-gray-600 text-sm mt-10" },
+          React.createElement("p", null, "© 2025 Hotel Dhanlaxmi"),
+          React.createElement("p", null, "Powered by ", React.createElement("span", { className:"font-semibold" }, "MenuSpeak"))
+        )
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
